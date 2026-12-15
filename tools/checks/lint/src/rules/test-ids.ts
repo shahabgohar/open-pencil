@@ -1,4 +1,4 @@
-import { normalizedFilename } from '#lint/support/context.ts'
+import { normalizedFilename, physicalFilename } from '#lint/support/context.ts'
 import type { RuleDefinition } from '#lint/support/types.ts'
 import {
   VUE_ELEMENT_NODE,
@@ -62,7 +62,7 @@ const noDynamicDataTestIdInVue = {
 
     return {
       Program(node) {
-        const template = vueTemplateAst(context.sourceCode.getText(), file)
+        const template = vueTemplateAst(context.sourceCode.getText(), physicalFilename(context))
         if (!template) return
         let hasDynamicDataTestId = false
         walkVueTemplateAst(template, (templateNode) => {
@@ -97,7 +97,7 @@ const noTestIdHelperBindInVue = {
 
     return {
       Program(node) {
-        const template = vueTemplateAst(context.sourceCode.getText(), file)
+        const template = vueTemplateAst(context.sourceCode.getText(), physicalFilename(context))
         if (!template) return
         let hasTestIdHelperBind = false
         walkVueTemplateAst(template, (templateNode) => {
@@ -131,7 +131,7 @@ const noInvalidTestIdAttributes = {
 
     return {
       Program(node) {
-        const template = vueTemplateAst(context.sourceCode.getText(), file)
+        const template = vueTemplateAst(context.sourceCode.getText(), physicalFilename(context))
         if (!template) return
         let invalidId: string | null = null
         let hasInvalidSpelling = false
@@ -244,7 +244,7 @@ const noGeneratedTestIdLiterals = {
     return {
       Program(node) {
         if (!file.endsWith('.vue')) return
-        const template = vueTemplateAst(context.sourceCode.getText(), file)
+        const template = vueTemplateAst(context.sourceCode.getText(), physicalFilename(context))
         if (!template) return
         let hasGeneratedTemplateId = false
         walkVueTemplateAst(template, (templateNode) => {

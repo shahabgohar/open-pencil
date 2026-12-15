@@ -1,4 +1,4 @@
-import { normalizedFilename, staticPropertyName } from '#lint/support/context.ts'
+import { normalizedFilename, physicalFilename, staticPropertyName } from '#lint/support/context.ts'
 import type { RuleContext, RuleDefinition } from '#lint/support/types.ts'
 import {
   VUE_SIMPLE_EXPRESSION_NODE,
@@ -292,7 +292,7 @@ const noEditorProfileInputs: RuleDefinition = {
     return {
       Program(node) {
         if (!file.endsWith('.vue')) return
-        const template = vueTemplateAst(context.sourceCode.getText(), file)
+        const template = vueTemplateAst(context.sourceCode.getText(), physicalFilename(context))
         if (!template) return
         const read = new Set<string>()
         walkVueTemplateAst(template, (templateNode) => {

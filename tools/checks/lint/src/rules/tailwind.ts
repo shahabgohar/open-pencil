@@ -6,7 +6,7 @@ import {
   visitScript,
   visitTemplateBinding
 } from '#lint/support/class-sources.ts'
-import { normalizedFilename } from '#lint/support/context.ts'
+import { normalizedFilename, physicalFilename } from '#lint/support/context.ts'
 import {
   VUE_DIRECTIVE_NODE,
   VUE_ELEMENT_NODE,
@@ -109,17 +109,19 @@ function isThemeModule(file: string): boolean {
 /**
  * Every class list Tailwind reads in a file: in its script (`visitScript`), and in a Vue file the
  * template's `class` attributes and `:class` and `:ui` bindings, handed to `templateText`
- * without positions, since oxlint holds only the script's.
+ * without positions, since oxlint holds only the script's. `file` is where the file is in the
+ * repository; its template is read from `path`, where it is on disk.
  */
 function visitClassSources(
   file: string,
+  path: string,
   source: string,
   script: ClassVisitor,
   templateText: (text: string) => void
 ): void {
   visitScript(source, file, isThemeModule(file), script)
   if (!isVueSourceFile(file)) return
-  const template = vueTemplateAst(source, file)
+  const template = vueTemplateAst(source, path)
   if (!template) return
   const binding: ClassVisitor = { text: ({ text }) => templateText(text) }
   walkVueTemplateAst(template, (templateNode) => {
@@ -155,6 +157,7 @@ function defineClassRule(description: string, problemFor: ClassCheck) {
         Program(program) {
           visitClassSources(
             file,
+            physicalFilename(context),
             sourceCode.getText(),
             {
               text({ text, start, end }) {

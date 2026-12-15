@@ -1,4 +1,4 @@
-import { normalizedFilename } from '#lint/support/context.ts'
+import { normalizedFilename, physicalFilename } from '#lint/support/context.ts'
 import type { RuleDefinition } from '#lint/support/types.ts'
 import {
   VUE_ELEMENT_NODE,
@@ -25,7 +25,7 @@ const noVueStyleBlocks = {
 
     return {
       Program(node) {
-        const descriptor = vueSfcDescriptor(context.sourceCode.getText(), file)
+        const descriptor = vueSfcDescriptor(context.sourceCode.getText(), physicalFilename(context))
         if (descriptor.styles.length === 0) return
         context.report({
           node,
@@ -49,7 +49,7 @@ const noNativeTitleAttributesInVue = {
 
     return {
       Program(node) {
-        const template = vueTemplateAst(context.sourceCode.getText(), file)
+        const template = vueTemplateAst(context.sourceCode.getText(), physicalFilename(context))
         if (!template) return
         let hasTitleAttribute = false
         walkVueTemplateAst(template, (templateNode) => {
@@ -86,7 +86,7 @@ const noHardcodedTipLabelsInVue = {
 
     return {
       Program(node) {
-        const template = vueTemplateAst(context.sourceCode.getText(), file)
+        const template = vueTemplateAst(context.sourceCode.getText(), physicalFilename(context))
         if (!template) return
         let hasHardcodedTipLabel = false
         walkVueTemplateAst(template, (templateNode) => {
@@ -118,7 +118,7 @@ const noRawSvgInAppVueTemplates = {
 
     return {
       Program(node) {
-        const template = vueTemplateAst(context.sourceCode.getText(), file)
+        const template = vueTemplateAst(context.sourceCode.getText(), physicalFilename(context))
         if (!template) return
         let hasRawSvg = false
         walkVueTemplateAst(template, (templateNode) => {
@@ -148,7 +148,7 @@ const noUiHelperCallsInVueTemplates = {
 
     return {
       Program(node) {
-        const template = vueTemplateAst(context.sourceCode.getText(), file)
+        const template = vueTemplateAst(context.sourceCode.getText(), physicalFilename(context))
         if (!template) return
         let hasTemplateUiHelperCall = false
         walkVueTemplateAst(template, (templateNode) => {

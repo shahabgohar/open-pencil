@@ -7,7 +7,12 @@ import {
   noNativeTitleAttributesInVue,
   noRawSvgInAppVueTemplates
 } from '#lint/rules/vue/template.ts'
-import { normalizedFilename } from '#lint/support/context.ts'
+import {
+  normalizedFilename,
+  normalizedPath,
+  physicalFilename,
+  repositoryPath
+} from '#lint/support/context.ts'
 import type { RuleContext, RuleDefinition, RuleSourceCode } from '#lint/support/types.ts'
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils'
 import * as v from 'valibot'
@@ -172,6 +177,32 @@ describe('path support', () => {
       physicalFilename: String.raw`C:\repo\src\physical.ts`
     }
     expect(normalizedFilename(context)).toBe('C:/repo/src/physical.ts')
+  })
+
+  test('reads a file by its path in the repository, not the folders the checkout sits in', () => {
+    const root = '/home/me/src/open-pencil'
+    expect(repositoryPath(`${root}/tests/app/tabs/create.test.ts`, root)).toBe(
+      '/tests/app/tabs/create.test.ts'
+    )
+    expect(repositoryPath(`${root}/src/app/main.ts`, `${root}/`)).toBe('/src/app/main.ts')
+    expect(
+      repositoryPath('C:/src/open-pencil/tests/app/a.test.ts', String.raw`C:\src\open-pencil`)
+    ).toBe('/tests/app/a.test.ts')
+  })
+
+  test('keeps the whole path of a file outside the repository', () => {
+    const root = '/home/me/src/open-pencil'
+    for (const file of ['/tmp/lint/src/app/main.ts', '/home/me/src/open-pencil-next/src/main.ts']) {
+      expect(repositoryPath(file, root)).toBe(file)
+    }
+    expect(repositoryPath(`${root}/src/main.ts`, null)).toBe(`${root}/src/main.ts`)
+  })
+
+  test("judges this repository's files from its root but reads them where they are on disk", async () => {
+    const file = join(await resolveWorkspaceRoot(import.meta.dir), 'tests/app/tabs/create.test.ts')
+    const context = { physicalFilename: file }
+    expect(normalizedFilename(context)).toBe('/tests/app/tabs/create.test.ts')
+    expect(physicalFilename(context)).toBe(normalizedPath(file))
   })
 })
 

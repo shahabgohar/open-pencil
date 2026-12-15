@@ -1,7 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-import { inlineImportSource, normalizedFilename } from '#lint/support/context.ts'
+import { inlineImportSource, normalizedFilename, repositoryRoot } from '#lint/support/context.ts'
 import { createImportSourceRule } from '#lint/support/factories.ts'
 import type { RuleContext, RuleDefinition } from '#lint/support/types.ts'
 import * as v from 'valibot'
@@ -30,14 +30,6 @@ function readManifest(path: string) {
     readFileSync(path, 'utf8')
   )
   return parsed.success ? parsed.output : null
-}
-
-/** The repository the rule runs in, found by its lockfile from this file. */
-function repositoryRoot(): string | null {
-  for (let dir = import.meta.dirname; ; dir = dirname(dir)) {
-    if (existsSync(join(dir, 'bun.lock'))) return dir
-    if (dirname(dir) === dir) return null
-  }
 }
 
 /** The subpaths an `exports` field declares: `.` for a bare target or conditions alone. */

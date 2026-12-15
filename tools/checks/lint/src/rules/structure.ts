@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { inlineImportSource, normalizedFilename } from '#lint/support/context.ts'
+import { inlineImportSource, normalizedFilename, physicalFilename } from '#lint/support/context.ts'
 import { createProgramFilenameRule } from '#lint/support/factories.ts'
 import type { RuleDefinition } from '#lint/support/types.ts'
 import type {
@@ -158,7 +158,7 @@ const noComponentRootSiblingFolder = {
 
     return {
       Program(node) {
-        const dir = file.replace(/\.vue$/, '')
+        const dir = physicalFilename(context).replace(/\.vue$/, '')
         if (!existsSync(dir)) return
         context.report({
           node,

@@ -1,4 +1,4 @@
-import { normalizedFilename } from '#lint/support/context.ts'
+import { normalizedFilename, physicalFilename } from '#lint/support/context.ts'
 import type { RuleDefinition } from '#lint/support/types.ts'
 import {
   VUE_ELEMENT_NODE,
@@ -35,7 +35,7 @@ export const iconDirection = {
 
     return {
       Program(node) {
-        const template = vueTemplateAst(context.sourceCode.getText(), file)
+        const template = vueTemplateAst(context.sourceCode.getText(), physicalFilename(context))
         if (!template) return
         walkVueTemplateAst(template, (templateNode) => {
           if (templateNode.type !== VUE_ELEMENT_NODE || !DIRECTIONAL_ICON.test(templateNode.tag))
